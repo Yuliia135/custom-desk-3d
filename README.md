@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 3D Custom Desk Configurator & E-commerce Platform
 
-## Getting Started
+An interactive parametric 3D desk configurator built with **Next.js 15**, **React Three Fiber**, **Three.js**, **TypeScript**, and **Tailwind CSS**. Users can customize desk dimensions, materials, frame architecture, lighting, and workspace accessories in real time with deterministic pricing and an integrated checkout flow.
 
-First, run the development server:
+🔗 **Live Demo:** [https://custom-desk-3d.vercel.app](https://custom-desk-3d.vercel.app)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Key Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Parametric 3D Geometry:** Real-time procedural updates for tabletop width (`100–220 cm`), depth (`60–100 cm`), and height (`65–125 cm`) with instant surface area (`m²`) calculation.
+- **Materials & Finishes:** 5 tabletop finishes (Natural Oak, Dark Walnut, Light Ash, Matte Graphite Black, Warm Silk White) and 3 metal frame coatings (Matte Black, Gloss White, Brushed Chrome).
+- **Frame Architecture:** Classic 4-Leg Square, Scandinavian Round, and Dual-Motor Standing Desk with quick Sitting (`75 cm`) / Standing (`110 cm`) presets.
+- **3D Setup Visualizers:**
+  - Procedural **Ergonomic Task Chair** with seamless S-curve backrest and smooth **"Slide Under Desk"** animation (`useFrame` + `THREE.MathUtils.damp`).
+  - **34" Curved UltraWide Monitor** on a mount arm.
+  - **Workstation Setup** with felt desk mat and detailed aluminum laptop.
+- **Smart RGB Ambient Backlight & Studio Environments:** Rear-edge LED strip with dynamic point lights and 3 environment presets (*Studio Clean*, *Warm Loft*, *Cyber Night*).
+- **Camera Presets & Snapshot Export:** Instant Isometric, Front, and Top camera views plus 1-click PNG snapshot download.
+- **Deterministic Pricing & Checkout Flow:** Real-time itemized price breakdown, Zod schema validation, Prisma ORM schema (`User`, `Configuration`, `Order`), and interactive Stripe-style checkout modal.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Framework:** Next.js 15 (App Router)
+- **Language:** TypeScript (Strict)
+- **3D Rendering:** Three.js, React Three Fiber (`@react-three/fiber`), Drei (`@react-three/drei`)
+- **State Management:** Zustand
+- **Styling:** Tailwind CSS, Lucide Icons
+- **Validation & Database:** Zod, Prisma ORM (PostgreSQL)
+- **Payments:** Stripe Checkout & Webhook architecture
