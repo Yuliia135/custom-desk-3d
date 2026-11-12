@@ -1,0 +1,82 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum TabletopMaterial {
+  OAK_NATURAL
+  WALNUT_DARK
+  ASH_LIGHT
+  LAMINATE_MATTE_BLACK
+  LAMINATE_WARM_WHITE
+}
+
+enum LegMaterial {
+  STEEL_BLACK
+  STEEL_WHITE
+  BRUSHED_CHROME
+}
+
+enum LegStyle {
+  SQUARE_FOUR_LEG
+  ROUND_FOUR_LEG
+  DUAL_MOTOR_STANDING
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  name           String?
+  configurations Configuration[]
+  orders         Order[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Configuration {
+  id                String           @id @default(cuid())
+  userId            String?
+  user              User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  width             Float
+  depth             Float
+  height            Float
+  tabletopMaterial  TabletopMaterial @default(OAK_NATURAL)
+  legMaterial       LegMaterial      @default(STEEL_BLACK)
+  legStyle          LegStyle         @default(SQUARE_FOUR_LEG)
+  cableManagement   Boolean          @default(false)
+  wirelessCharger   Boolean          @default(false)
+  calculatedPrice   Int
+  order             Order?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
+
+model Order {
+  id                    String        @id @default(cuid())
+  orderNumber           String        @unique
+  userId                String?
+  user                  User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  configurationId       String        @unique
+  configuration         Configuration @relation(fields: [configurationId], references: [id])
+  status                OrderStatus   @default(PENDING)
+  totalAmount           Int
+  currency              String        @default("usd")
+  stripeSessionId       String?       @unique
+  stripePaymentIntentId String?       @unique
+  shippingAddress       Json?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+}
