@@ -75,7 +75,7 @@ export const ControlsPanel: React.FC = () => {
   const totalAmount = baseFee + tabletopCost + frameCost + addonsCost;
 
   return (
-    <div className="flex flex-col h-full bg-neutral-900 border-l border-neutral-800 text-neutral-100 p-5 overflow-y-auto">
+    <div className="flex flex-col bg-neutral-900 border-t border-neutral-800 text-neutral-100 p-5 lg:h-full lg:overflow-y-auto lg:border-t-0 lg:border-l">
       <div className="space-y-6 flex-1">
         {/* Environment Lighting */}
         <section className="space-y-2">

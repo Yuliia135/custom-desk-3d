@@ -23,21 +23,22 @@ const CanvasContainer = dynamic(
 );
 
 export default function HomePage() {
+  // Mobile: normal page scroll with the 3D view pinned on top. Desktop (lg+): fixed app layout.
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-neutral-950">
+    <div className="flex flex-col min-h-dvh w-full bg-neutral-950 lg:h-dvh lg:overflow-hidden">
       <Header />
-      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+      <main className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden relative">
         <p className="sr-only">
           DeskStudio is an interactive 3D desk configurator. Set the width, depth and height of the
           tabletop, choose a wood or laminate finish, a leg style and frame coating, add a cable tray,
           wireless charger or RGB backlight, and see the total price update in real time.
         </p>
-        <div className="flex-1 h-full min-h-[45vh] relative">
+        <div className="sticky top-0 z-10 h-[45dvh] shrink-0 relative lg:static lg:z-auto lg:h-full lg:flex-1">
           <SceneErrorBoundary>
             <CanvasContainer />
           </SceneErrorBoundary>
         </div>
-        <div id="configurator" className="w-full lg:w-[420px] xl:w-[460px] h-full">
+        <div id="configurator" className="w-full lg:w-[420px] xl:w-[460px] lg:h-full">
           <ControlsPanel />
         </div>
       </main>

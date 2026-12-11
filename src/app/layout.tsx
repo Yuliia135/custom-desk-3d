@@ -66,7 +66,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="h-full w-full bg-neutral-950 text-neutral-100 overflow-hidden" suppressHydrationWarning>
+      <body className="w-full bg-neutral-950 text-neutral-100 lg:h-full lg:overflow-hidden" suppressHydrationWarning>
         <a
           href="#configurator"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-emerald-500 focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-neutral-950"
