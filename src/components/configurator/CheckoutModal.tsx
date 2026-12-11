@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, CreditCard, Lock, CheckCircle2, Loader2, Truck, ShieldCheck } from 'lucide-react';
 import { DeskConfig } from '@/schemas/desk';
 
@@ -28,6 +28,44 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [email, setEmail] = useState('alex.morgan@example.com');
   const [address, setAddress] = useState('742 Evergreen Terrace, Austin, TX');
   const [orderNumber, setOrderNumber] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Accessibility: move focus into the dialog, close on Escape, keep Tab inside, restore focus on close
+  useEffect(() => {
+    if (!isOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
+    const focusable = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>('button, input, [href], [tabindex]:not([tabindex="-1"])') ?? []
+      ).filter((el) => !el.hasAttribute('disabled'));
+    focusable()[1]?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setStep('form');
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -49,23 +87,29 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-lg rounded-2xl border border-neutral-800 bg-neutral-900 text-neutral-100 shadow-2xl overflow-hidden">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="checkout-title"
+        className="relative w-full max-w-lg rounded-2xl border border-neutral-800 bg-neutral-900 text-neutral-100 shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-neutral-800 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-              <Lock className="h-3.5 w-3.5" />
+              <Lock aria-hidden="true" className="h-3.5 w-3.5" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-white">
+            <h2 id="checkout-title" className="text-sm font-bold tracking-tight text-white">
               {step === 'success' ? 'Order Confirmed' : 'Secure Checkout'}
-            </span>
+            </h2>
           </div>
           <button
+            type="button"
             onClick={handleResetAndClose}
             className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-800 hover:text-white transition"
             aria-label="Close checkout"
           >
-            <X className="h-5 w-5" />
+            <X aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
 
@@ -115,8 +159,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-neutral-400 mb-1">Full Name</label>
+                  <label htmlFor="checkout-name" className="block text-[11px] text-neutral-400 mb-1">Full Name</label>
                   <input
+                    id="checkout-name"
+                    autoComplete="name"
                     type="text"
                     required
                     value={fullName}
@@ -125,8 +171,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-neutral-400 mb-1">Email Address</label>
+                  <label htmlFor="checkout-email" className="block text-[11px] text-neutral-400 mb-1">Email Address</label>
                   <input
+                    id="checkout-email"
+                    autoComplete="email"
                     type="email"
                     required
                     value={email}
@@ -136,8 +184,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] text-neutral-400 mb-1">Delivery Address</label>
+                <label htmlFor="checkout-address" className="block text-[11px] text-neutral-400 mb-1">Delivery Address</label>
                 <input
+                  id="checkout-address"
+                  autoComplete="street-address"
                   type="text"
                   required
                   value={address}
@@ -155,19 +205,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <div className="rounded-xl border border-neutral-800 bg-neutral-950 p-3.5 space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 text-neutral-200 font-medium">
-                    <CreditCard className="h-4 w-4 text-emerald-400" />
+                    <CreditCard aria-hidden="true" className="h-4 w-4 text-emerald-400" />
                     <span>Card</span>
                   </div>
-                  <span className="font-mono text-[11px] text-neutral-500">VISA •••• 4242</span>
+                  <span className="font-mono text-[11px] text-neutral-400">VISA •••• 4242</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <input
                     type="text"
+                    aria-label="Card number (demo)"
+                    readOnly
                     defaultValue="4242 •••• •••• 4242"
                     className="col-span-2 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 font-mono text-xs text-neutral-200 focus:border-emerald-500 focus:outline-none"
                   />
                   <input
                     type="text"
+                    aria-label="Expiry date (demo)"
+                    readOnly
                     defaultValue="12/28"
                     className="rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 font-mono text-xs text-neutral-200 focus:border-emerald-500 focus:outline-none"
                   />
@@ -175,14 +229,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-1">
+            <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-1">
               <span className="flex items-center gap-1.5">
-                <Truck className="h-3.5 w-3.5 text-emerald-400" /> Free White-Glove Delivery
+                <Truck aria-hidden="true" className="h-3.5 w-3.5 text-emerald-400" /> Free White-Glove Delivery
               </span>
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> 5-Year Warranty
+                <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-emerald-400" /> 5-Year Warranty
               </span>
             </div>
+
+            <p className="text-[11px] text-neutral-400">
+              Demo checkout: no real payment is taken.
+            </p>
 
             <button
               type="submit"
@@ -195,8 +253,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
         {/* Step 2: Processing */}
         {step === 'processing' && (
-          <div className="p-12 flex flex-col items-center justify-center text-center space-y-4">
-            <Loader2 className="h-10 w-10 text-emerald-400 animate-spin" />
+          <div role="status" aria-live="polite" className="p-12 flex flex-col items-center justify-center text-center space-y-4">
+            <Loader2 aria-hidden="true" className="h-10 w-10 text-emerald-400 animate-spin" />
             <div>
               <div className="text-base font-semibold text-white">Processing Payment...</div>
               <div className="text-xs text-neutral-400 mt-1">
@@ -210,11 +268,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         {step === 'success' && (
           <div className="p-8 flex flex-col items-center text-center space-y-5">
             <div className="h-14 w-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <CheckCircle2 className="h-8 w-8" />
+              <CheckCircle2 aria-hidden="true" className="h-8 w-8" />
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-xl font-bold text-white">Thank you, {fullName}!</h3>
+              <p className="text-xl font-bold text-white">Thank you, {fullName}!</p>
               <p className="text-xs text-neutral-400">
                 Your custom desk order has been received and queued for crafting.
               </p>
@@ -240,6 +298,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             <button
+              type="button"
               onClick={handleResetAndClose}
               className="w-full py-3 px-4 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white font-semibold text-sm transition"
             >

@@ -26,15 +26,17 @@ const ErgonomicChair: React.FC<{ depthM: number; tucked: boolean }> = ({ depthM,
   const starAngles = [0, 1, 2, 3, 4].map((i) => (i * Math.PI * 2) / 5);
 
   // Smooth slide animation between pulled-out and tucked-under-desk positions
-  useFrame((_, delta) => {
+  // The canvas renders on demand, so keep requesting frames only while the chair is still moving
+  useFrame((state, delta) => {
     if (!chairRef.current) return;
     const targetZ = tucked ? depthM / 2 + 0.04 : depthM / 2 + 0.48;
-    chairRef.current.position.z = THREE.MathUtils.damp(
-      chairRef.current.position.z,
-      targetZ,
-      6,
-      delta
-    );
+    const z = chairRef.current.position.z;
+    if (Math.abs(z - targetZ) < 0.0005) {
+      chairRef.current.position.z = targetZ;
+      return;
+    }
+    chairRef.current.position.z = THREE.MathUtils.damp(z, targetZ, 6, Math.min(delta, 0.1));
+    state.invalidate();
   });
 
   const backrestGeo = useMemo(() => {

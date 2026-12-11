@@ -7,11 +7,17 @@ import { Desk3D } from './Desk3D';
 import { useConfiguratorStore } from '@/store/useConfiguratorStore';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
+const ENV_FILES: Record<'city' | 'apartment' | 'night', string> = {
+  city: '/hdri/city.exr',
+  apartment: '/hdri/apartment.exr',
+  night: '/hdri/night.exr',
+};
+
 export const StudioScene: React.FC = () => {
   const config = useConfiguratorStore((state) => state.config);
   const cameraPreset = useConfiguratorStore((state) => state.cameraPreset);
   const controlsRef = useRef<OrbitControlsImpl>(null);
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
 
   useEffect(() => {
     if (!controlsRef.current) return;
@@ -28,7 +34,8 @@ export const StudioScene: React.FC = () => {
       controlsRef.current.target.set(0, 0, 0);
     }
     controlsRef.current.update();
-  }, [cameraPreset, camera, config.height]);
+    invalidate();
+  }, [cameraPreset, camera, config.height, invalidate]);
 
   return (
     <>
@@ -48,7 +55,9 @@ export const StudioScene: React.FC = () => {
 
       <Suspense fallback={null}>
         <Desk3D config={config} />
-        <Environment preset={config.envPreset} environmentIntensity={config.envPreset === 'night' ? 0.3 : 0.8} />
+        {/* Self-hosted, compressed HDRIs (~100-150 KB each) instead of the 1-2 MB files
+            drei downloads from a third-party CDN for presets */}
+        <Environment files={ENV_FILES[config.envPreset]} environmentIntensity={config.envPreset === 'night' ? 0.3 : 0.8} />
       </Suspense>
 
       <OrbitControls

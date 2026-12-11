@@ -2,9 +2,11 @@
 
 import React, { useState } from 'react';
 import { useConfiguratorStore } from '@/store/useConfiguratorStore';
-import { calculateDeskPrice } from '@/lib/pricing';
 import { DeskConfig } from '@/schemas/desk';
-import { CheckoutModal } from './CheckoutModal';
+import dynamic from 'next/dynamic';
+
+// Checkout UI and its icons load only when the user opens it
+const CheckoutModal = dynamic(() => import('./CheckoutModal').then((m) => m.CheckoutModal), { ssr: false });
 
 const MATERIALS: { id: DeskConfig['tabletopMaterial']; label: string; color: string; rateM2: number }[] = [
   { id: 'OAK_NATURAL', label: 'Natural Oak', color: '#c29a6b', rateM2: 180 },
@@ -56,7 +58,6 @@ export const ControlsPanel: React.FC = () => {
     setEnvPreset,
     resetDimensions,
   } = useConfiguratorStore();
-  calculateDeskPrice(config);
   const areaM2 = (config.width * config.depth) / 10000;
 
   const selectedMaterial = MATERIALS.find((m) => m.id === config.tabletopMaterial) || MATERIALS[0];
@@ -78,11 +79,13 @@ export const ControlsPanel: React.FC = () => {
       <div className="space-y-6 flex-1">
         {/* Environment Lighting */}
         <section className="space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">Studio Environment</div>
-          <div className="grid grid-cols-3 gap-2">
+          <h2 id="env-heading" className="text-xs font-bold uppercase tracking-wider text-neutral-400">Studio Environment</h2>
+          <div role="group" aria-labelledby="env-heading" className="grid grid-cols-3 gap-2">
             {ENV_PRESETS.map((env) => (
               <button
                 key={env.id}
+                type="button"
+                aria-pressed={config.envPreset === env.id}
                 onClick={() => setEnvPreset(env.id)}
                 className={`p-2 rounded-xl border text-center transition text-xs ${
                   config.envPreset === env.id
@@ -99,11 +102,13 @@ export const ControlsPanel: React.FC = () => {
         {/* Sit / Stand Presets */}
         <section className="space-y-2">
           <div className="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-neutral-400">
-            <span>Quick Height Presets</span>
+            <h2 id="height-heading">Quick Height Presets</h2>
             <span className="font-mono text-emerald-400 font-semibold">{config.height} cm</span>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div role="group" aria-labelledby="height-heading" className="grid grid-cols-2 gap-2">
             <button
+              type="button"
+              aria-pressed={config.height === 75}
               onClick={() => updateDimension('height', 75)}
               className={`p-2.5 rounded-xl border text-center transition text-xs flex items-center justify-center gap-1.5 ${
                 config.height === 75
@@ -111,9 +116,11 @@ export const ControlsPanel: React.FC = () => {
                   : 'border-neutral-800 bg-neutral-950/40 text-neutral-400 hover:border-neutral-700'
               }`}
             >
-              🪑 Sitting (75 cm)
+              <span aria-hidden="true">🪑</span> Sitting (75 cm)
             </button>
             <button
+              type="button"
+              aria-pressed={config.height === 110}
               onClick={() => updateDimension('height', 110)}
               className={`p-2.5 rounded-xl border text-center transition text-xs flex items-center justify-center gap-1.5 ${
                 config.height === 110
@@ -121,20 +128,20 @@ export const ControlsPanel: React.FC = () => {
                   : 'border-neutral-800 bg-neutral-950/40 text-neutral-400 hover:border-neutral-700'
               }`}
             >
-              🧍 Standing (110 cm)
+              <span aria-hidden="true">🧍</span> Standing (110 cm)
             </button>
           </div>
         </section>
 
         {/* 3D Setup Visualizers */}
         <section className="space-y-2.5">
-          <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">3D Setup Visualizers</div>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400">3D Setup Visualizers</h2>
           <div className="space-y-2">
             <div className="rounded-xl border border-neutral-800 bg-neutral-950/40 hover:border-neutral-700 transition">
               <label className="flex items-center justify-between p-3 cursor-pointer">
                 <div>
-                  <div className="text-xs font-medium text-neutral-200">🪑 Ergonomic Task Chair</div>
-                  <div className="text-[11px] text-neutral-500">Visual scale & legroom clearance preview</div>
+                  <div className="text-xs font-medium text-neutral-200"><span aria-hidden="true">🪑 </span>Ergonomic Task Chair</div>
+                  <div className="text-[11px] text-neutral-400">Visual scale & legroom clearance preview</div>
                 </div>
                 <input
                   type="checkbox"
@@ -146,6 +153,8 @@ export const ControlsPanel: React.FC = () => {
               {config.showChair && (
                 <div className="px-3 pb-3 pt-1">
                   <button
+                    type="button"
+                    aria-pressed={chairTucked}
                     onClick={toggleChairTucked}
                     className={`w-full py-2 px-3 rounded-lg text-xs font-semibold border transition flex items-center justify-center gap-1.5 ${
                       chairTucked
@@ -153,7 +162,7 @@ export const ControlsPanel: React.FC = () => {
                         : 'border-neutral-700 bg-neutral-800/80 text-neutral-200 hover:bg-neutral-800'
                     }`}
                   >
-                    {chairTucked ? '⬅️ Pull Chair Out' : '➡️ Slide Chair Under Desk'}
+                    {chairTucked ? 'Pull Chair Out' : 'Slide Chair Under Desk'}
                   </button>
                 </div>
               )}
@@ -161,8 +170,8 @@ export const ControlsPanel: React.FC = () => {
 
             <label className="flex items-center justify-between p-3 rounded-xl border border-neutral-800 bg-neutral-950/40 hover:border-neutral-700 cursor-pointer transition">
               <div>
-                <div className="text-xs font-medium text-neutral-200">🖥️ 34" UltraWide Curved Monitor</div>
-                <div className="text-[11px] text-neutral-500">Visual screen setup preview</div>
+                <div className="text-xs font-medium text-neutral-200"><span aria-hidden="true">🖥️ </span>34&quot; UltraWide Curved Monitor</div>
+                <div className="text-[11px] text-neutral-400">Visual screen setup preview</div>
               </div>
               <input
                 type="checkbox"
@@ -174,8 +183,8 @@ export const ControlsPanel: React.FC = () => {
 
             <label className="flex items-center justify-between p-3 rounded-xl border border-neutral-800 bg-neutral-950/40 hover:border-neutral-700 cursor-pointer transition">
               <div>
-                <div className="text-xs font-medium text-neutral-200">💻 Workstation & Desk Mat</div>
-                <div className="text-[11px] text-neutral-500">Felt desk mat + 3D laptop preview</div>
+                <div className="text-xs font-medium text-neutral-200"><span aria-hidden="true">💻 </span>Workstation & Desk Mat</div>
+                <div className="text-[11px] text-neutral-400">Felt desk mat + 3D laptop preview</div>
               </div>
               <input
                 type="checkbox"
@@ -191,12 +200,13 @@ export const ControlsPanel: React.FC = () => {
         <section className="space-y-3.5">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               Tabletop Dimensions
             </h2>
             <button
+              type="button"
               onClick={resetDimensions}
-              className="text-[11px] text-neutral-500 hover:text-emerald-400 transition"
+              className="text-[11px] text-neutral-400 hover:text-emerald-400 transition"
             >
               Reset Default
             </button>
@@ -205,7 +215,7 @@ export const ControlsPanel: React.FC = () => {
           <div className="space-y-3 bg-neutral-950/60 p-4 rounded-xl border border-neutral-800">
             <div>
               <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-neutral-400">Width</span>
+                <label htmlFor="range-width" className="text-neutral-400">Width</label>
                 <span className="font-mono text-emerald-400 font-semibold">{config.width} cm</span>
               </div>
               <input
@@ -214,6 +224,8 @@ export const ControlsPanel: React.FC = () => {
                 max={220}
                 step={5}
                 value={config.width}
+                id="range-width"
+                aria-valuetext={`${config.width} cm`}
                 onChange={(e) => updateDimension('width', Number(e.target.value))}
                 className="w-full accent-emerald-500 cursor-pointer"
               />
@@ -221,7 +233,7 @@ export const ControlsPanel: React.FC = () => {
 
             <div>
               <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-neutral-400">Depth</span>
+                <label htmlFor="range-depth" className="text-neutral-400">Depth</label>
                 <span className="font-mono text-emerald-400 font-semibold">{config.depth} cm</span>
               </div>
               <input
@@ -230,6 +242,8 @@ export const ControlsPanel: React.FC = () => {
                 max={100}
                 step={5}
                 value={config.depth}
+                id="range-depth"
+                aria-valuetext={`${config.depth} cm`}
                 onChange={(e) => updateDimension('depth', Number(e.target.value))}
                 className="w-full accent-emerald-500 cursor-pointer"
               />
@@ -237,7 +251,7 @@ export const ControlsPanel: React.FC = () => {
 
             <div>
               <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-neutral-400">Height</span>
+                <label htmlFor="range-height" className="text-neutral-400">Height</label>
                 <span className="font-mono text-emerald-400 font-semibold">{config.height} cm</span>
               </div>
               <input
@@ -246,6 +260,8 @@ export const ControlsPanel: React.FC = () => {
                 max={125}
                 step={1}
                 value={config.height}
+                id="range-height"
+                aria-valuetext={`${config.height} cm`}
                 onChange={(e) => updateDimension('height', Number(e.target.value))}
                 className="w-full accent-emerald-500 cursor-pointer"
               />
@@ -255,14 +271,16 @@ export const ControlsPanel: React.FC = () => {
 
         {/* Tabletop Material */}
         <section className="space-y-2.5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <h2 id="material-heading" className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             Tabletop Material & Finish
           </h2>
-          <div className="grid grid-cols-1 gap-2">
+          <div role="group" aria-labelledby="material-heading" className="grid grid-cols-1 gap-2">
             {MATERIALS.map((item) => (
               <button
                 key={item.id}
+                type="button"
+                aria-pressed={config.tabletopMaterial === item.id}
                 onClick={() => setTabletopMaterial(item.id)}
                 className={`flex items-center justify-between p-3 rounded-xl border text-left transition ${
                   config.tabletopMaterial === item.id
@@ -271,10 +289,10 @@ export const ControlsPanel: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-5 h-5 rounded-full border border-neutral-700 shadow-inner" style={{ backgroundColor: item.color }} />
+                  <span aria-hidden="true" className="w-5 h-5 rounded-full border border-neutral-700 shadow-inner" style={{ backgroundColor: item.color }} />
                   <span className="text-xs font-medium">{item.label}</span>
                 </div>
-                <span className="text-[11px] font-mono text-neutral-500">${item.rateM2}/m²</span>
+                <span className="text-[11px] font-mono text-neutral-400">${item.rateM2}/m²</span>
               </button>
             ))}
           </div>
@@ -282,14 +300,17 @@ export const ControlsPanel: React.FC = () => {
 
         {/* Smart RGB LED Backlight */}
         <section className="space-y-2.5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <h2 id="led-heading" className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             Smart RGB Ambient Backlight (+$40)
           </h2>
-          <div className="grid grid-cols-5 gap-2">
+          <div role="group" aria-labelledby="led-heading" className="grid grid-cols-5 gap-2">
             {LED_PRESETS.map((preset) => (
               <button
                 key={preset.id}
+                type="button"
+                aria-pressed={config.ledColor === preset.id}
+                aria-label={`Backlight: ${preset.label}`}
                 onClick={() => setLedColor(preset.id)}
                 className={`p-2 rounded-xl border text-center transition flex flex-col items-center gap-1 ${
                   config.ledColor === preset.id
@@ -298,7 +319,7 @@ export const ControlsPanel: React.FC = () => {
                 }`}
               >
                 <span
-                  className="w-4 h-4 rounded-full border border-neutral-700 shadow-lg"
+                  aria-hidden="true" className="w-4 h-4 rounded-full border border-neutral-700 shadow-lg"
                   style={{ backgroundColor: preset.color }}
                 />
                 <span className="text-[10px]">{preset.label}</span>
@@ -309,14 +330,16 @@ export const ControlsPanel: React.FC = () => {
 
         {/* Frame Architecture */}
         <section className="space-y-2.5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <h2 id="frame-heading" className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             Frame & Leg Architecture
           </h2>
-          <div className="grid grid-cols-1 gap-2">
+          <div role="group" aria-labelledby="frame-heading" className="grid grid-cols-1 gap-2">
             {LEG_STYLES.map((item) => (
               <button
                 key={item.id}
+                type="button"
+                aria-pressed={config.legStyle === item.id}
                 onClick={() => setLegStyle(item.id)}
                 className={`w-full p-3 rounded-xl border text-left transition ${
                   config.legStyle === item.id
@@ -328,7 +351,7 @@ export const ControlsPanel: React.FC = () => {
                   <div className="text-xs font-semibold">{item.label}</div>
                   <span className="text-xs font-mono text-emerald-400">+${item.cost}</span>
                 </div>
-                <div className="text-[11px] text-neutral-500 mt-0.5">{item.desc}</div>
+                <div className="text-[11px] text-neutral-400 mt-0.5">{item.desc}</div>
               </button>
             ))}
           </div>
@@ -336,14 +359,16 @@ export const ControlsPanel: React.FC = () => {
 
         {/* Metal Coating */}
         <section className="space-y-2.5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <h2 id="coating-heading" className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             Metal Frame Coating
           </h2>
-          <div className="grid grid-cols-3 gap-2">
+          <div role="group" aria-labelledby="coating-heading" className="grid grid-cols-3 gap-2">
             {LEG_MATERIALS.map((item) => (
               <button
                 key={item.id}
+                type="button"
+                aria-pressed={config.legMaterial === item.id}
                 onClick={() => setLegMaterial(item.id)}
                 className={`p-2.5 rounded-xl border text-center transition flex flex-col items-center gap-1.5 ${
                   config.legMaterial === item.id
@@ -351,7 +376,7 @@ export const ControlsPanel: React.FC = () => {
                     : 'border-neutral-800 bg-neutral-950/40 text-neutral-400 hover:border-neutral-700'
                 }`}
               >
-                <span className="w-4 h-4 rounded-full border border-neutral-700 shadow-inner" style={{ backgroundColor: item.color }} />
+                <span aria-hidden="true" className="w-4 h-4 rounded-full border border-neutral-700 shadow-inner" style={{ backgroundColor: item.color }} />
                 <span className="text-[10px] font-medium leading-tight">{item.label}</span>
               </button>
             ))}
@@ -361,14 +386,14 @@ export const ControlsPanel: React.FC = () => {
         {/* Paid Hardware Accessories */}
         <section className="space-y-2.5">
           <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             Hardware Accessories
           </h2>
           <div className="space-y-2">
             <label className="flex items-center justify-between p-3 rounded-xl border border-neutral-800 bg-neutral-950/40 hover:border-neutral-700 cursor-pointer transition">
               <div>
                 <div className="text-xs font-medium text-neutral-200">Cable Management Tray</div>
-                <div className="text-[11px] text-neutral-500">Under-desk concealed cable organizer</div>
+                <div className="text-[11px] text-neutral-400">Under-desk concealed cable organizer</div>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-mono text-emerald-400">+$35</span>
@@ -384,7 +409,7 @@ export const ControlsPanel: React.FC = () => {
             <label className="flex items-center justify-between p-3 rounded-xl border border-neutral-800 bg-neutral-950/40 hover:border-neutral-700 cursor-pointer transition">
               <div>
                 <div className="text-xs font-medium text-neutral-200">Integrated 15W Qi Charger</div>
-                <div className="text-[11px] text-neutral-500">Flush-embedded wireless charging pad</div>
+                <div className="text-[11px] text-neutral-400">Flush-embedded wireless charging pad</div>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-mono text-emerald-400">+$45</span>
@@ -430,6 +455,7 @@ export const ControlsPanel: React.FC = () => {
         </div>
 
         <button
+          type="button"
           onClick={() => setIsCheckoutOpen(true)}
           className="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-neutral-950 font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
         >
@@ -438,6 +464,7 @@ export const ControlsPanel: React.FC = () => {
       </div>
 
       {/* Custom In-App Checkout Modal */}
+      {isCheckoutOpen && (
       <CheckoutModal
         isOpen={isCheckoutOpen}
         onClose={() => setIsCheckoutOpen(false)}
@@ -447,6 +474,7 @@ export const ControlsPanel: React.FC = () => {
         legStyleLabel={selectedLegStyle.label}
         legMaterialLabel={selectedLegMaterial.label}
       />
+      )}
     </div>
   );
 };
